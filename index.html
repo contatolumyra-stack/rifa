@@ -114,7 +114,7 @@ h1{font-family:var(--display);font-weight:700;color:var(--olive);text-transform:
     document.getElementById('sPago').textContent=p;
   }
   // Link CSV da aba "Publico" publicada na web pelo Google Planilhas. Vazio = usa dados.json.
-  var CSV_URL='';
+  var CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vS8Kwj3hCbdwI_mcZH2jd7KVNDVNs8-ddN81W6mXage4Zqs-mOYCFBqSAHXt0tLvNasNFuI4D--ESqH/pub?gid=912273459&single=true&output=csv';
   var upd=document.getElementById('upd'), rbtn=document.getElementById('refreshBtn');
   function hora(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
   function lerCsv(txt){
