@@ -140,6 +140,15 @@ h1{font-family:var(--display);font-weight:700;color:var(--olive);text-transform:
 .okSteps{margin-top:6px}
 .okSteps li>div{display:flex;flex-direction:column;gap:8px;min-width:0}
 .okSteps .pix{margin-top:0}
+.quando{border:0;padding:0;margin:14px 0 0}
+.quando legend{font-weight:800;font-size:14px;margin-bottom:8px;padding:0}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pill{position:relative;margin:0!important}
+.pill input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pill span{display:block;text-align:center;padding:11px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-weight:800;transition:background-color .2s,color .2s,border-color .2s}
+.pill input:checked+span{background:var(--olive);border-color:var(--olive);color:var(--on-olive)}
+.pill input:focus-visible+span{outline:3px solid var(--olive-dark);outline-offset:2px}
+.note.left{text-align:left}
 .aviso{margin:8px 0 0;background:#fbf1d6;border:1px solid var(--res);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--res-ink)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
@@ -179,7 +188,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
         <ol class="steps">
           <li><span class="num">1</span><div><b>Escolha os números livres</b><span>Toque nos números em branco do quadro abaixo para separar os seus.</span></div></li>
           <li><span class="num">2</span><div><b>Reserve com o Matheus ou a Kayane</b><span>Toque em "Reservar com Matheus" ou "Reservar com Kayane", coloque seu nome e WhatsApp e mande a mensagem pronta.</span></div></li>
-          <li><span class="num">3</span><div><b>Faça o Pix e mande o comprovante</b><span>Copie a chave Pix aqui no site e mande o comprovante no WhatsApp. A reserva vale por <b>24 horas</b>: sem o Pix nesse prazo, os números voltam a ficar livres.</span></div></li>
+          <li><span class="num">3</span><div><b>Faça o Pix e mande o comprovante</b><span>Copie a chave Pix aqui no site e mande o comprovante no WhatsApp. A reserva vale por <b>24 horas</b>, ou até o dia seguinte à data de Pix que você escolher. Sem o Pix nesse prazo, os números voltam a ficar livres.</span></div></li>
         </ol>
       </section>
 
@@ -262,6 +271,18 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
       <input id="fNome" name="nome" autocomplete="name" maxlength="80" required placeholder="Nome e sobrenome">
       <label for="fTel">Seu WhatsApp com DDD</label>
       <input id="fTel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="(13) 99999-9999">
+      <fieldset class="quando">
+        <legend>Quando você vai fazer o Pix?</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="quando" id="qHoje" value="hoje" checked><span>Hoje</span></label>
+          <label class="pill"><input type="radio" name="quando" id="qOutro" value="outro"><span>Outro dia</span></label>
+        </div>
+        <div id="dataBox" hidden>
+          <label for="fData">Dia do Pix</label>
+          <input id="fData" type="date">
+        </div>
+        <p class="note left" id="prazoTxt">Sua reserva fica guardada por 24 horas.</p>
+      </fieldset>
       <p class="note">Seu telefone fica só com a gente. No site aparece apenas o seu primeiro nome.</p>
       <p class="erro" id="fErro" role="alert"></p>
       <div class="form-acts">
@@ -283,7 +304,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
             <span>Kayane Beatriz</span>
             <button class="btn btn-olive" id="copyBtn2" type="button">Copiar chave Pix</button>
           </div></div></li>
-        <li><span class="num">3</span><div><b>Mande o comprovante</b><span>Na mesma conversa do WhatsApp. Quando a gente confirmar, seus números ficam verdes.</span><p class="aviso">Sua reserva vale por <b>24 horas</b>. Se o Pix não for feito nesse prazo, os números voltam a ficar livres para outras pessoas.</p></div></li>
+        <li><span class="num">3</span><div><b>Mande o comprovante</b><span>Na mesma conversa do WhatsApp. Quando a gente confirmar, seus números ficam verdes.</span><p class="aviso" id="avisoPrazo"></p></div></li>
       </ol>
       <div class="form-acts"><button class="btn btn-ghost" id="closeOk" type="button">Fechar</button></div>
     </div>
@@ -391,7 +412,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
     return 'Oi, '+para.nome+'! 💚\n'+
       'Estou muito feliz em poder ajudar vocês nessa fase tão especial de construir o lar de vocês! '+
       'Por isso, estou escolhendo os seguintes números: *'+nums.join(', ')+'*\n\n'+
-      'Já vou efetuar o Pix para confirmar a minha reserva dos números.';
+      (pixDia?'Vou efetuar o Pix no dia '+br(pixDia)+' para confirmar a minha reserva dos números.':'Já vou efetuar o Pix para confirmar a minha reserva dos números.');
   }
   function abrir(chave){
     var l=selList(); if(!l.length) return;
@@ -410,6 +431,9 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
     $('waStep').textContent='Mande a mensagem pronta para '+para.nome;
     $('waLinkTxt').textContent='Enviar para '+para.nome+' no WhatsApp';
     $('waLink').href='https://wa.me/'+para.whats+'?text='+encodeURIComponent(msgWhats(nome,tel,nums,reservado));
+    $('avisoPrazo').textContent=pixDia
+      ?'Sua reserva fica guardada até o fim do dia '+br(diaSeguinte(pixDia))+'. Se o Pix não for feito até lá, os números voltam a ficar livres para outras pessoas.'
+      :'Sua reserva vale por 24 horas. Se o Pix não for feito nesse prazo, os números voltam a ficar livres para outras pessoas.';
     form.hidden=true; okBox.hidden=false;
   }
   function fechar(){overlay.hidden=true;}
@@ -420,14 +444,36 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
   $('closeOk').addEventListener('click',fechar);
   overlay.addEventListener('click',function(e){if(e.target===overlay) fechar();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!overlay.hidden) fechar();});
+  // Data do Pix
+  var ULTIMO_DIA='2027-01-31'; // véspera do sorteio (01/02)
+  function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function br(isoTxt){var p=isoTxt.split('-');return p[2]+'/'+p[1];}
+  function diaSeguinte(isoTxt){var p=isoTxt.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]+1);return iso(d);}
+  var hoje=iso(new Date()), amanha=diaSeguinte(hoje);
+  $('fData').min=amanha; $('fData').max=ULTIMO_DIA;
+  function atualizarPrazo(){
+    var outro=$('qOutro').checked; $('dataBox').hidden=!outro;
+    var d=$('fData').value;
+    $('prazoTxt').textContent=!outro?'Sua reserva fica guardada por 24 horas.'
+      :(d?'Sua reserva fica guardada até o fim do dia '+br(diaSeguinte(d))+'. Depois disso, sem o Pix, os números voltam a ficar livres.':'Escolha o dia em que você vai fazer o Pix.');
+  }
+  ['qHoje','qOutro','fData'].forEach(function(id){$(id).addEventListener('change',atualizarPrazo);$(id).addEventListener('input',atualizarPrazo);});
+  var pixDia='';
+
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var nome=$('fNome').value.replace(/\s+/g,' ').trim(), tel=$('fTel').value.trim(), l=selList();
     if(nome.length<3){erro.textContent='Escreva seu nome.';$('fNome').focus();return;}
     if(tel.replace(/\D/g,'').length<10){erro.textContent='Escreva seu WhatsApp com DDD.';$('fTel').focus();return;}
     if(!l.length){erro.textContent='Escolha pelo menos um número.';return;}
+    pixDia='';
+    if($('qOutro').checked){
+      pixDia=$('fData').value;
+      if(!pixDia){erro.textContent='Escolha o dia do Pix.';$('fData').focus();return;}
+      if(pixDia<amanha||pixDia>ULTIMO_DIA){erro.textContent='Escolha um dia entre '+br(amanha)+' e '+br(ULTIMO_DIA)+'.';$('fData').focus();return;}
+    }
     erro.textContent=''; sendBtn.disabled=true; sendBtn.textContent='Reservando...';
-    fetch(RESERVA_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({nome:nome,telefone:tel,numeros:l})})
+    fetch(RESERVA_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({nome:nome,telefone:tel,numeros:l,pixData:pixDia})})
     .then(function(r){return r.json();}).then(function(res){
       if(res&&res.ok){
         var primeiro=nome.split(' ')[0];
@@ -435,7 +481,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
         sel={};
         for(var i=1;i<=300;i++) $('n'+i).classList.remove('s');
         render();
-        mostrarOk(nome,tel,res.numeros,true); form.reset();
+        mostrarOk(nome,tel,res.numeros,true); form.reset(); atualizarPrazo();
         info.textContent='Reserva feita! Agora mande a mensagem e faça o Pix.';
       } else {
         if(res&&res.ocupados){res.ocupados.forEach(function(n){delete sel[String(n)];$('n'+n).classList.remove('s');data[String(n)]=data[String(n)]||{s:'Reservado',n:''};});render();
