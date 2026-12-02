@@ -2,121 +2,291 @@
 <title>Construindo um Sonho</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Nunito+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap">
 <style>
-/* Layout: cartela de rifa em coluna única, quadro de 300 números como peça central, informações de pagamento embaixo */
+/* Layout: no celular uma coluna (história → como participar → quadro → pagamento); no computador o quadro à esquerda e um painel fixo à direita */
 :root{
-  --bg:#e3efd8; --paper:#f6ecd3; --line:#d6c6a0; --ink:#23251c; --muted:#5f6a52;
-  --olive:#5b6842; --olive-soft:#8c9b73; --on-olive:#ffffff;
-  --res:#e9b949; --res-ink:#3d2e05; --paid:#5b6842; --paid-ink:#ffffff;
+  --bg:#e3efd8; --bg-deep:#d3e4c4; --paper:#f8f0dc; --card:#fffdf6; --line:#d9c9a3; --ink:#23251c; --muted:#5f6a52;
+  --olive:#5b6842; --olive-dark:#454f32; --olive-soft:#8c9b73; --on-olive:#ffffff;
+  --res:#e9b949; --res-ink:#3d2e05; --paid:#5b6842; --paid-ink:#ffffff; --sel:#2f7d6b; --sel-ink:#ffffff;
   --display:"Oswald","DIN Condensed","Arial Narrow",sans-serif;
   --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --shadow:0 1px 2px rgba(50,60,30,.08),0 8px 24px rgba(50,60,30,.08);
   color-scheme:light;
 }
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px}
-.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px;display:flex;flex-direction:column;gap:20px}
-h1{font-family:var(--display);font-weight:700;color:var(--olive);text-transform:uppercase;font-size:clamp(34px,9vw,58px);line-height:1;margin:0;text-align:center;letter-spacing:.01em;text-wrap:balance}
-.sub{text-align:center;color:var(--muted);margin:6px 0 0;font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
-.stat b{display:block;font-family:var(--display);font-size:26px;font-variant-numeric:tabular-nums}
-.stat span{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
-.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:13px;color:var(--muted)}
-.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
-.board{display:grid;grid-template-columns:repeat(10,1fr);background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.n{appearance:none;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:800 clamp(11px,3.2vw,16px)/1 var(--body);font-variant-numeric:tabular-nums;padding:10px 0;cursor:pointer;min-width:0}
-.n:nth-child(10n){border-right:0}
-.n.r{background:var(--res);color:var(--res-ink)}
-.n.p{background:var(--paid);color:var(--paid-ink)}
-.n.p,.n.r{text-decoration:none}
-.n:focus-visible{outline:3px solid var(--olive);outline-offset:-3px}
-.info{min-height:22px;text-align:center;font-weight:600}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:var(--olive);color:var(--on-olive);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.card small{text-transform:uppercase;letter-spacing:.08em;font-weight:800;font-size:12px;opacity:.8}
-.card strong{font-family:var(--display);font-size:26px;font-weight:600;overflow-wrap:anywhere}
-.card.pix{grid-column:1/-1}
-.card.pix strong{font-family:var(--body);font-weight:800;font-size:19px}
-.copy{align-self:flex-start;margin-top:6px;border:0;border-radius:999px;padding:8px 14px;background:var(--on-olive);color:var(--olive);font:800 13px var(--body);cursor:pointer}
-.prize{text-align:center;color:var(--muted);margin:0}
-.prize b{color:var(--ink)}
-.how{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0;line-height:1.5}
-.upd{text-align:center;color:var(--muted);font-size:12px;margin:0}
-.refresh{display:flex;flex-direction:column;align-items:center;gap:8px}
-.refresh .copy{align-self:center;margin:0;background:var(--olive);color:var(--on-olive)}
-.refresh .copy:disabled{opacity:.6;cursor:wait}
-@media (max-width:380px){.cards{grid-template-columns:1fr}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60rem 30rem at 50% -10rem,#f3f8ec 0,transparent 70%),radial-gradient(40rem 30rem at 110% 110%,var(--bg-deep) 0,transparent 70%)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 120px}
+
+/* Cabeçalho */
+.hero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding-bottom:22px}
+.house{width:64px;height:64px;color:var(--olive);animation:float 5s ease-in-out infinite}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+h1{font-family:var(--display);font-weight:700;color:var(--olive);text-transform:uppercase;font-size:clamp(40px,10vw,76px);line-height:.95;margin:0;letter-spacing:.01em;text-wrap:balance}
+.story{max-width:58ch;margin:4px 0 0;font-size:clamp(16px,2.4vw,18px);color:var(--ink);text-wrap:pretty}
+.story b{color:var(--olive-dark)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.chip{background:var(--olive);color:var(--on-olive);border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.chip.light{background:var(--card);color:var(--olive-dark);border:1px solid var(--line)}
+
+/* Grade principal */
+.layout{display:grid;gap:20px}
+@media (min-width:900px){
+  .layout{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+  .side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+}
+.main,.side{display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.panel h2{font-family:var(--display);font-weight:600;font-size:22px;text-transform:uppercase;color:var(--olive-dark);margin:0 0 12px;letter-spacing:.02em}
+
+/* Como participar */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
+.steps .num{width:36px;height:36px;border-radius:50%;background:var(--olive);color:var(--on-olive);display:grid;place-items:center;font-family:var(--display);font-size:18px}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:15px}
+
+/* Progresso */
+.progress-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.progress-head strong{font-family:var(--display);font-size:30px;font-weight:600;color:var(--olive-dark);font-variant-numeric:tabular-nums}
+.progress-head span{color:var(--muted);font-size:14px}
+.bar{height:14px;border-radius:999px;background:var(--paper);border:1px solid var(--line);overflow:hidden;margin-top:10px;display:flex}
+.bar i{display:block;height:100%;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.bar .bp{background:var(--paid)}
+.bar .br{background:var(--res)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:var(--paper);border-radius:14px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}
+
+/* Quadro */
+.board-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.board-head h2{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+.board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.n{appearance:none;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:800 clamp(11px,2.9vw,15px)/1 var(--body);font-variant-numeric:tabular-nums;padding:9px 0;cursor:pointer;min-width:0;
+  transition:transform .15s ease,background-color .3s ease,color .3s ease,box-shadow .2s ease;animation:pop .45s backwards}
+.n:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(50,60,30,.15)}
+.n:active{transform:scale(.94)}
+.n.r{background:var(--res);border-color:var(--res);color:var(--res-ink);cursor:default}
+.n.p{background:var(--paid);border-color:var(--paid);color:var(--paid-ink);cursor:default}
+.n.s{background:var(--sel);border-color:var(--sel);color:var(--sel-ink);transform:scale(1.06);box-shadow:0 4px 12px rgba(47,125,107,.35)}
+.n.flash{animation:flash 1.2s ease}
+.n:focus-visible{outline:3px solid var(--olive-dark);outline-offset:1px}
+.info{min-height:24px;text-align:center;font-weight:700;margin:12px 0 0;color:var(--olive-dark)}
+
+/* Pagamento */
+.price{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--olive);color:var(--on-olive);border-radius:16px;padding:14px 18px}
+.price small{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;opacity:.85}
+.price strong{font-family:var(--display);font-size:32px;font-weight:600;line-height:1.1}
+.pix{margin-top:12px;background:var(--paper);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.pix small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.pix strong{font-size:18px;overflow-wrap:anywhere}
+.pix span{color:var(--muted);font-size:14px}
+.btn{appearance:none;border:0;border-radius:999px;padding:11px 18px;font:800 15px var(--body);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .15s ease,filter .2s ease}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:3px solid var(--olive-dark);outline-offset:2px}
+.btn-olive{background:var(--olive);color:var(--on-olive)}
+.btn-ghost{background:var(--card);color:var(--olive-dark);border:1px solid var(--line)}
+.btn-wa{background:#25d366;color:#08311a}
+.pix .btn{align-self:flex-start;margin-top:8px}
+.prize{display:flex;gap:12px;align-items:center}
+.prize svg{flex:0 0 40px;color:var(--res)}
+.prize p{margin:0}
+.refresh{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
+.upd{text-align:center;color:var(--muted);font-size:13px;margin:0}
+.btn:disabled{opacity:.6;cursor:wait}
+
+/* Barra de seleção */
+.selbar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  background:rgba(255,253,246,.96);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(50,60,30,.12);
+  transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.selbar.on{transform:none}
+.selbar-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.selbar p{margin:0;min-width:0}
+.selbar b{font-family:var(--display);font-size:20px;font-weight:600}
+.selbar .nums{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.selbar .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
+
+/* Animações */
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.32s}.d5{animation-delay:.4s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(233,185,73,.9);transform:scale(1.15)}100%{box-shadow:0 0 0 14px rgba(233,185,73,0);transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:420px){.board{gap:3px}.n{border-radius:6px;padding:8px 0}.panel{padding:14px}}
 </style>
 
 <div class="wrap">
-  <header>
-    <h1>Construindo um Sonho</h1>
-    <p class="sub">Rifa de 300 números · toque em um número para ver a situação</p>
+  <header class="hero">
+    <svg class="house rise" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path d="M8 30 32 10l24 20" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M15 26v26h34V26" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M32 46s-9-5.5-9-11.2c0-3 2.3-5.3 5-5.3 1.7 0 3.2.9 4 2.3.8-1.4 2.3-2.3 4-2.3 2.7 0 5 2.3 5 5.3C41 40.5 32 46 32 46Z" fill="currentColor"/>
+      <path d="M15 52h34" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 6"/>
+    </svg>
+    <span class="kicker rise d1">Rifa solidária</span>
+    <h1 class="rise d1">Construindo um Sonho</h1>
+    <p class="story rise d2">Essa rifa é para arrecadar o dinheiro do <b>piso da nossa casa</b> e ajudar na <b>reforma dela antes de casarmos</b>. Cada número que você pega é um pedacinho do nosso lar. Obrigado por fazer parte!</p>
+    <div class="chips rise d3">
+      <span class="chip">R$ 10,00 o número</span>
+      <span class="chip light">Sorteio 01/02</span>
+    </div>
   </header>
 
-  <div class="stats">
-    <div class="stat"><b id="sLivre">300</b><span>Livres</span></div>
-    <div class="stat"><b id="sRes">0</b><span>Reservados</span></div>
-    <div class="stat"><b id="sPago">0</b><span>Pagos</span></div>
+  <div class="layout">
+    <div class="main">
+      <section class="panel rise d3" aria-labelledby="como">
+        <h2 id="como">Como participar</h2>
+        <ol class="steps">
+          <li><span class="num">1</span><div><b>Escolha os números livres</b><span>Toque nos números em branco do quadro abaixo para separar os seus.</span></div></li>
+          <li><span class="num">2</span><div><b>Avise a gente pelo WhatsApp</b><span>Mande os números escolhidos e o seu nome. A gente reserva para você.</span></div></li>
+          <li><span class="num">3</span><div><b>Faça o Pix</b><span>Quando o pagamento cair, o seu número fica verde aqui no site.</span></div></li>
+        </ol>
+      </section>
+
+      <section class="panel rise d4" aria-labelledby="quadro">
+        <div class="board-head">
+          <h2 id="quadro">Números</h2>
+          <div class="legend">
+            <span><i style="background:var(--paper)"></i>Livre</span>
+            <span><i style="background:var(--sel)"></i>Escolhido</span>
+            <span><i style="background:var(--res)"></i>Reservado</span>
+            <span><i style="background:var(--paid)"></i>Pago</span>
+          </div>
+        </div>
+        <div class="board" id="board" aria-label="Números da rifa"></div>
+        <p class="info" id="info" aria-live="polite">Toque em um número livre para escolher.</p>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="panel rise d4" aria-labelledby="andamento">
+        <h2 id="andamento">Andamento</h2>
+        <div class="progress-head"><strong id="pct">0%</strong><span id="vendidos">0 de 300 números vendidos</span></div>
+        <div class="bar" aria-hidden="true"><i class="bp" id="barP"></i><i class="br" id="barR"></i></div>
+        <div class="stats">
+          <div class="stat"><b id="sLivre">300</b><span>Livres</span></div>
+          <div class="stat"><b id="sRes">0</b><span>Reservados</span></div>
+          <div class="stat"><b id="sPago">0</b><span>Pagos</span></div>
+        </div>
+      </section>
+
+      <section class="panel rise d5" aria-labelledby="pagamento">
+        <h2 id="pagamento">Pagamento</h2>
+        <div class="price"><div><small>Cada número</small><strong>R$ 10,00</strong></div><div style="text-align:right"><small>Sorteio</small><strong>01/02</strong></div></div>
+        <div class="pix">
+          <small>Chave Pix · Mercado Pago</small>
+          <strong id="pixKey">kay_kitty@icloud.com</strong>
+          <span>Kayane Beatriz</span>
+          <button class="btn btn-olive" id="copyBtn" type="button">Copiar chave Pix</button>
+        </div>
+      </section>
+
+      <section class="panel rise d5" aria-labelledby="premio">
+        <h2 id="premio">Prêmio</h2>
+        <div class="prize">
+          <svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M20 3l4.9 10 11 1.6-8 7.8 1.9 11L20 28.2 10.2 33.4l1.9-11-8-7.8 11-1.6z"/></svg>
+          <p><b>Um Pix de R$ 500,00</b> ou um <b>ensaio fotográfico</b>, à escolha de quem ganhar.</p>
+        </div>
+      </section>
+
+      <div class="refresh">
+        <button class="btn btn-ghost" id="refreshBtn" type="button">Atualizar agora</button>
+        <p class="upd" id="upd"></p>
+      </div>
+    </aside>
   </div>
 
-  <div class="legend">
-    <span><i style="background:var(--paper)"></i>Livre</span>
-    <span><i style="background:var(--res)"></i>Reservado</span>
-    <span><i style="background:var(--paid)"></i>Pago</span>
-  </div>
+  <footer>Feito com carinho para o nosso novo lar.</footer>
+</div>
 
-  <div class="board" id="board" aria-label="Números da rifa"></div>
-  <p class="info" id="info" aria-live="polite"></p>
-
-  <div class="cards">
-    <div class="card"><small>Valor</small><strong>R$ 10,00</strong></div>
-    <div class="card"><small>Sorteio</small><strong>01/02</strong></div>
-    <div class="card pix">
-      <small>Chave Pix · Mercado Pago</small>
-      <strong id="pixKey">kay_kitty@icloud.com</strong>
-      <span>Kayane Beatriz</span>
-      <button class="copy" id="copyBtn" type="button">Copiar chave Pix</button>
+<div class="selbar" id="selbar" aria-live="polite">
+  <div class="selbar-in">
+    <p><b id="selTxt">0 números · R$ 0,00</b><span class="nums" id="selNums"></span></p>
+    <div class="acts">
+      <button class="btn btn-ghost" id="clearBtn" type="button">Limpar</button>
+      <a class="btn btn-wa" id="waBtn" href="#" target="_blank" rel="noopener" hidden>Enviar no WhatsApp</a>
+      <button class="btn btn-olive" id="copyMsgBtn" type="button">Copiar mensagem</button>
     </div>
   </div>
-
-  <p class="prize">Prêmio: <b>um Pix de R$ 500,00</b> ou <b>ensaio fotográfico</b></p>
-  <p class="how">Escolha os números livres, combine com a organizadora e faça o Pix. O número fica <b>amarelo</b> quando é reservado e <b>verde</b> quando o pagamento é confirmado.</p>
-  <div class="refresh"><button class="copy" id="refreshBtn" type="button">Atualizar agora</button><p class="upd" id="upd"></p></div>
 </div>
 
 <script>
 (function(){
-  var board=document.getElementById('board'), info=document.getElementById('info');
-  var data={numeros:{}};
+  // Link CSV da aba "Publico" publicada na web pelo Google Planilhas.
+  var CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vS8Kwj3hCbdwI_mcZH2jd7KVNDVNs8-ddN81W6mXage4Zqs-mOYCFBqSAHXt0tLvNasNFuI4D--ESqH/pub?gid=912273459&single=true&output=csv';
+  // WhatsApp que recebe os pedidos: só dígitos, com 55 + DDD (ex.: 5513999990000). Vazio = mostra só "Copiar mensagem".
+  var WHATS='';
+  var PRECO=10;
+
+  var $=function(id){return document.getElementById(id);};
+  var board=$('board'), info=$('info');
+  var data={}, prev=null, sel={};
+
   for(var i=1;i<=300;i++){
     var b=document.createElement('button');
     b.type='button';b.className='n';b.textContent=i;b.dataset.n=i;b.id='n'+i;
+    b.style.animationDelay=(Math.floor((i-1)/10)*25+((i-1)%10)*12)+'ms';
     board.appendChild(b);
   }
+
+  function brl(v){return 'R$ '+v.toFixed(2).replace('.',',');}
+  function selList(){return Object.keys(sel).map(Number).sort(function(a,b){return a-b;});}
+  function mensagem(){
+    var l=selList();
+    return 'Oi! Quero participar da rifa Construindo um Sonho 💚\nNúmeros: '+l.join(', ')+'\nTotal: '+brl(l.length*PRECO)+'\nMeu nome: ';
+  }
+  function renderSel(){
+    var l=selList();
+    $('selbar').classList.toggle('on',l.length>0);
+    $('selTxt').textContent=l.length+(l.length===1?' número · ':' números · ')+brl(l.length*PRECO);
+    $('selNums').textContent=l.length?'Escolhidos: '+l.join(', '):'';
+    if(WHATS){var w=$('waBtn');w.hidden=false;w.href='https://wa.me/'+WHATS+'?text='+encodeURIComponent(mensagem());}
+  }
+
   board.addEventListener('click',function(e){
     var t=e.target.closest('.n'); if(!t) return;
-    var k=t.dataset.n, d=data.numeros[k];
-    if(!d) info.textContent='Número '+k+': livre';
-    else info.textContent='Número '+k+': '+(d.s==='Pago'?'pago':'reservado')+(d.n?' · '+d.n:'');
+    var k=t.dataset.n, d=data[k];
+    if(d){ info.textContent='Número '+k+': '+(d.s==='Pago'?'pago':'reservado')+(d.n?' por '+d.n:''); return; }
+    if(sel[k]){delete sel[k];t.classList.remove('s');info.textContent='Número '+k+' removido da sua escolha.';}
+    else {sel[k]=1;t.classList.add('s');info.textContent='Número '+k+' escolhido! Avise a gente pelo WhatsApp.';}
+    renderSel();
   });
+  $('clearBtn').addEventListener('click',function(){
+    selList().forEach(function(k){$('n'+k).classList.remove('s');}); sel={}; renderSel(); info.textContent='Escolha limpa.';
+  });
+
   function render(){
     var r=0,p=0;
     for(var i=1;i<=300;i++){
-      var el=document.getElementById('n'+i), d=data.numeros[String(i)];
+      var k=String(i), el=$('n'+i), d=data[k], st=d?d.s:'';
       el.classList.remove('r','p');
       var label='Número '+i+', livre';
-      if(d){ if(d.s==='Pago'){el.classList.add('p');p++;label='Número '+i+', pago';} else {el.classList.add('r');r++;label='Número '+i+', reservado';} }
+      if(d){
+        if(sel[k]){delete sel[k];el.classList.remove('s');}
+        if(st==='Pago'){el.classList.add('p');p++;label='Número '+i+', pago';} else {el.classList.add('r');r++;label='Número '+i+', reservado';}
+      }
+      if(prev&&(prev[k]?prev[k].s:'')!==st){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
       el.setAttribute('aria-label',label);
     }
-    document.getElementById('sLivre').textContent=300-r-p;
-    document.getElementById('sRes').textContent=r;
-    document.getElementById('sPago').textContent=p;
+    prev=JSON.parse(JSON.stringify(data));
+    var vend=r+p;
+    $('sLivre').textContent=300-vend; $('sRes').textContent=r; $('sPago').textContent=p;
+    $('pct').textContent=Math.round(vend/3)+'%';
+    $('vendidos').textContent=vend+' de 300 números vendidos';
+    $('barP').style.width=(p/3)+'%'; $('barR').style.width=(r/3)+'%';
+    renderSel();
   }
-  // Link CSV da aba "Publico" publicada na web pelo Google Planilhas. Vazio = usa dados.json.
-  var CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vS8Kwj3hCbdwI_mcZH2jd7KVNDVNs8-ddN81W6mXage4Zqs-mOYCFBqSAHXt0tLvNasNFuI4D--ESqH/pub?gid=912273459&single=true&output=csv';
-  var upd=document.getElementById('upd'), rbtn=document.getElementById('refreshBtn');
-  function hora(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+
   function lerCsv(txt){
     var out={};
     txt.split(/\r?\n/).slice(1).forEach(function(linha){
@@ -126,25 +296,24 @@ h1{font-family:var(--display);font-weight:700;color:var(--olive);text-transform:
     });
     return out;
   }
+  var upd=$('upd'), rbtn=$('refreshBtn');
+  function hora(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
   function carregar(){
     rbtn.disabled=true; rbtn.textContent='Atualizando...';
-    var url=CSV_URL?CSV_URL+(CSV_URL.indexOf('?')<0?'?':'&')+'t='+Date.now():'dados.json?t='+Date.now();
-    fetch(url,{cache:'no-store'}).then(function(res){if(!res.ok) throw 0; return CSV_URL?res.text():res.json();}).then(function(j){
-      if(CSV_URL) data={numeros:lerCsv(j)};
-      else if(j&&typeof j==='object'&&j.numeros) data=j;
-      render(); upd.textContent='Atualizado às '+hora()+' · atualiza sozinho a cada 1 minuto';
+    fetch(CSV_URL+'&t='+Date.now(),{cache:'no-store'}).then(function(res){if(!res.ok) throw 0; return res.text();}).then(function(t){
+      data=lerCsv(t); render(); upd.textContent='Atualizado às '+hora()+' · atualiza sozinho a cada 1 minuto';
     }).catch(function(){ upd.textContent='Não foi possível carregar agora. Tente de novo em instantes.'; })
     .then(function(){rbtn.disabled=false; rbtn.textContent='Atualizar agora';});
   }
   rbtn.addEventListener('click',carregar);
   carregar(); setInterval(carregar,60000);
 
-  document.getElementById('copyBtn').addEventListener('click',function(){
-    var btn=this, key=document.getElementById('pixKey').textContent;
-    function done(){btn.textContent='Chave copiada';setTimeout(function(){btn.textContent='Copiar chave Pix';},2000);}
-    function fallback(){var r=document.createRange();r.selectNodeContents(document.getElementById('pixKey'));var s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selecionada: copie';}
-    try{navigator.clipboard.writeText(key).then(done,fallback);}catch(e){fallback();}
-  });
+  function copiar(texto,btn,ok,orig){
+    function done(){btn.textContent=ok;setTimeout(function(){btn.textContent=orig;},2000);}
+    try{navigator.clipboard.writeText(texto).then(done,function(){btn.textContent='Não deu para copiar';});}catch(e){btn.textContent='Não deu para copiar';}
+  }
+  $('copyBtn').addEventListener('click',function(){copiar($('pixKey').textContent,this,'Chave copiada!','Copiar chave Pix');});
+  $('copyMsgBtn').addEventListener('click',function(){copiar(mensagem(),this,'Mensagem copiada!','Copiar mensagem');});
 })();
 </script>
 
