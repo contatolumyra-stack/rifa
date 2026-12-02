@@ -110,7 +110,17 @@ h1{font-family:var(--display);font-weight:700;color:var(--olive);text-transform:
 .selbar p{margin:0;min-width:0}
 .selbar b{font-family:var(--display);font-size:20px;font-weight:600}
 .selbar .nums{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
-.selbar .acts{display:flex;gap:8px;flex-wrap:wrap}
+.selbar-in{flex-direction:column;align-items:stretch;gap:8px}
+.seltop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.linkbtn{appearance:none;border:0;background:none;color:var(--muted);font:700 14px var(--body);text-decoration:underline;cursor:pointer;padding:4px}
+.selhint{font-size:13px;color:var(--muted);margin:0}
+.selbar .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.selbar .acts .btn{padding:13px 10px}
+.wa{width:20px;height:20px;flex:0 0 20px}
+.btn-wa{background:#25d366;color:#07301a}
+.btn-wa.big{width:100%;padding:14px 18px;font-size:16px}
+@media (min-width:700px){.selbar-in{display:grid;grid-template-columns:1fr auto;grid-template-areas:"top acts" "hint acts";align-items:center;column-gap:20px}
+  .seltop{grid-area:top}.selhint{grid-area:hint}.selbar .acts{grid-area:acts;min-width:340px}}
 
 /* Formulário de reserva */
 .overlay{position:fixed;inset:0;z-index:30;background:rgba(35,37,28,.45);display:flex;align-items:flex-end;justify-content:center;
@@ -127,6 +137,9 @@ h1{font-family:var(--display);font-weight:700;color:var(--olive);text-transform:
 .form-acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
 .okicon{width:64px;height:64px;color:var(--olive);display:block;margin:0 auto 8px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 .sheet .pix .btn{align-self:flex-start}
+.okSteps{margin-top:6px}
+.okSteps li>div{display:flex;flex-direction:column;gap:8px;min-width:0}
+.okSteps .pix{margin-top:0}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
 
@@ -164,8 +177,8 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
         <h2 id="como">Como participar</h2>
         <ol class="steps">
           <li><span class="num">1</span><div><b>Escolha os números livres</b><span>Toque nos números em branco do quadro abaixo para separar os seus.</span></div></li>
-          <li><span class="num">2</span><div><b>Reserve aqui mesmo</b><span>Toque em "Reservar", coloque seu nome e WhatsApp. Seus números ficam amarelos na hora.</span></div></li>
-          <li><span class="num">3</span><div><b>Faça o Pix</b><span>Quando o pagamento cair, a gente confirma e o seu número fica verde aqui no site.</span></div></li>
+          <li><span class="num">2</span><div><b>Reserve com o Matheus ou a Kayane</b><span>Toque em "Reservar com Matheus" ou "Reservar com Kayane", coloque seu nome e WhatsApp e mande a mensagem pronta.</span></div></li>
+          <li><span class="num">3</span><div><b>Faça o Pix e mande o comprovante</b><span>Copie a chave Pix aqui no site e mande o comprovante no WhatsApp. Quando a gente confirmar, seu número fica verde.</span></div></li>
         </ol>
       </section>
 
@@ -227,10 +240,14 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
 
 <div class="selbar" id="selbar" aria-live="polite">
   <div class="selbar-in">
-    <p><b id="selTxt">0 números · R$ 0,00</b><span class="nums" id="selNums"></span></p>
+    <div class="seltop">
+      <p><b id="selTxt">0 números · R$ 0,00</b><span class="nums" id="selNums"></span></p>
+      <button class="linkbtn" id="clearBtn" type="button">Limpar</button>
+    </div>
+    <p class="selhint">Pode continuar escolhendo. Quando terminar, toque em um dos botões:</p>
     <div class="acts">
-      <button class="btn btn-ghost" id="clearBtn" type="button">Limpar</button>
-      <button class="btn btn-olive" id="openForm" type="button">Reservar</button>
+      <button class="btn btn-wa" type="button" data-para="matheus"><svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Reservar com Matheus</button>
+      <button class="btn btn-wa" type="button" data-para="kayane"><svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Reservar com Kayane</button>
     </div>
   </div>
 </div>
@@ -238,9 +255,9 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
 <div class="overlay" id="overlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
     <form id="resForm" novalidate>
-      <h2 id="formTitle">Reservar números</h2>
+      <h2 id="formTitle">Enviar para Matheus</h2>
       <p class="resumo" id="resumo"></p>
-      <label for="fNome">Seu nome</label>
+      <label for="fNome">Seu nome completo</label>
       <input id="fNome" name="nome" autocomplete="name" maxlength="80" required placeholder="Nome e sobrenome">
       <label for="fTel">Seu WhatsApp com DDD</label>
       <input id="fTel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="(13) 99999-9999">
@@ -248,20 +265,25 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
       <p class="erro" id="fErro" role="alert"></p>
       <div class="form-acts">
         <button class="btn btn-ghost" id="cancelForm" type="button">Voltar</button>
-        <button class="btn btn-olive" id="sendForm" type="submit">Confirmar reserva</button>
+        <button class="btn btn-olive" id="sendForm" type="submit">Reservar e continuar</button>
       </div>
     </form>
     <div id="okBox" hidden>
       <svg class="okicon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor"/><path d="M19 33l9 9 17-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <h2>Reserva feita!</h2>
+      <h2 id="okTitle">Reserva feita!</h2>
       <p class="resumo" id="okTxt"></p>
-      <div class="pix">
-        <small>Faça o Pix para · Mercado Pago</small>
-        <strong>kay_kitty@icloud.com</strong>
-        <span>Kayane Beatriz</span>
-        <button class="btn btn-olive" id="copyBtn2" type="button">Copiar chave Pix</button>
-      </div>
-      <p class="note">Assim que o pagamento cair, a gente confirma e seus números ficam verdes. Obrigado por ajudar a construir o nosso lar!</p>
+      <ol class="steps okSteps">
+        <li><span class="num">1</span><div><b id="waStep">Mande a mensagem pronta</b>
+          <a class="btn btn-wa big" id="waLink" href="#" target="_blank" rel="noopener"><svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg><span id="waLinkTxt">Abrir WhatsApp</span></a></div></li>
+        <li><span class="num">2</span><div><b>Faça o Pix</b>
+          <div class="pix">
+            <small>Chave Pix · Mercado Pago</small>
+            <strong>kay_kitty@icloud.com</strong>
+            <span>Kayane Beatriz</span>
+            <button class="btn btn-olive" id="copyBtn2" type="button">Copiar chave Pix</button>
+          </div></div></li>
+        <li><span class="num">3</span><div><b>Mande o comprovante</b><span>Na mesma conversa do WhatsApp. Quando a gente confirmar, seus números ficam verdes.</span></div></li>
+      </ol>
       <div class="form-acts"><button class="btn btn-ghost" id="closeOk" type="button">Fechar</button></div>
     </div>
   </div>
@@ -361,15 +383,41 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
   $('copyBtn2').addEventListener('click',function(){copiar($('pixKey').textContent,this,'Chave copiada!','Copiar chave Pix');});
 
   // Reserva
+  var CONTATOS={matheus:{nome:'Matheus',whats:'5513991856663'},kayane:{nome:'Kayane',whats:'5511997800268'}};
+  var para=CONTATOS.matheus;
   var overlay=$('overlay'), form=$('resForm'), okBox=$('okBox'), erro=$('fErro'), sendBtn=$('sendForm');
-  function abrir(){
+  function msgWhats(nome,tel,nums,reservado){
+    return 'Olá, '+para.nome+'! 💚\n'+
+      (reservado?'Reservei números na rifa *Construindo um Sonho* pelo site.':'Quero reservar números na rifa *Construindo um Sonho*.')+'\n\n'+
+      '*Nome:* '+nome+'\n'+
+      '*WhatsApp:* '+tel+'\n'+
+      '*Números:* '+nums.join(', ')+'\n'+
+      '*Total:* '+brl(nums.length*PRECO)+'\n\n'+
+      'Vou fazer o Pix e já te mando o comprovante por aqui.';
+  }
+  function abrir(chave){
     var l=selList(); if(!l.length) return;
+    para=CONTATOS[chave]||CONTATOS.matheus;
+    $('formTitle').textContent='Reservar com '+para.nome;
     $('resumo').textContent=(l.length===1?'Número ':'Números ')+l.join(', ')+' · Total '+brl(l.length*PRECO);
     erro.textContent=''; form.hidden=false; okBox.hidden=true; overlay.hidden=false;
     setTimeout(function(){$('fNome').focus();},50);
   }
+  function mostrarOk(nome,tel,nums,reservado){
+    var primeiro=nome.split(' ')[0];
+    $('okTitle').textContent=reservado?'Reserva feita!':'Falta só avisar a gente';
+    $('okTxt').textContent=reservado
+      ?((nums.length===1?'Número ':'Números ')+nums.join(', ')+' reservado'+(nums.length===1?'':'s')+' para '+primeiro+'. Total: '+brl(nums.length*PRECO))
+      :'Não conseguimos reservar pelo site agora. Mande a mensagem que a gente reserva para você.';
+    $('waStep').textContent='Mande a mensagem pronta para '+para.nome;
+    $('waLinkTxt').textContent='Enviar para '+para.nome+' no WhatsApp';
+    $('waLink').href='https://wa.me/'+para.whats+'?text='+encodeURIComponent(msgWhats(nome,tel,nums,reservado));
+    form.hidden=true; okBox.hidden=false;
+  }
   function fechar(){overlay.hidden=true;}
-  $('openForm').addEventListener('click',abrir);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-para]'),function(b){
+    b.addEventListener('click',function(){abrir(b.getAttribute('data-para'));});
+  });
   $('cancelForm').addEventListener('click',fechar);
   $('closeOk').addEventListener('click',fechar);
   overlay.addEventListener('click',function(e){if(e.target===overlay) fechar();});
@@ -389,16 +437,15 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
         sel={};
         for(var i=1;i<=300;i++) $('n'+i).classList.remove('s');
         render();
-        $('okTxt').textContent=(res.numeros.length===1?'Número ':'Números ')+res.numeros.join(', ')+' reservado'+(res.numeros.length===1?'':'s')+' para '+primeiro+'. Total: '+brl(res.total);
-        form.hidden=true; okBox.hidden=false; form.reset();
-        info.textContent='Reserva feita! Agora é só fazer o Pix.';
+        mostrarOk(nome,tel,res.numeros,true); form.reset();
+        info.textContent='Reserva feita! Agora mande a mensagem e faça o Pix.';
       } else {
         if(res&&res.ocupados){res.ocupados.forEach(function(n){delete sel[String(n)];$('n'+n).classList.remove('s');data[String(n)]=data[String(n)]||{s:'Reservado',n:''};});render();
           var l2=selList(); $('resumo').textContent=l2.length?((l2.length===1?'Número ':'Números ')+l2.join(', ')+' · Total '+brl(l2.length*PRECO)):'Escolha outros números no quadro.';}
         erro.textContent=(res&&res.erro)||'Não foi possível reservar agora. Tente de novo.';
       }
-    }).catch(function(){erro.textContent='Sem conexão com a reserva agora. Tente de novo em instantes.';})
-    .then(function(){sendBtn.disabled=false;sendBtn.textContent='Confirmar reserva';});
+    }).catch(function(){ mostrarOk(nome,tel,l,false); })
+    .then(function(){sendBtn.disabled=false;sendBtn.textContent='Reservar e continuar';});
   });
 })();
 </script>
