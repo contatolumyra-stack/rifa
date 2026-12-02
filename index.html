@@ -6,20 +6,13 @@
 <style>
 /* Layout: cartela de rifa em coluna única, quadro de 300 números como peça central, informações de pagamento embaixo */
 :root{
-  --bg:#fbf9f1; --paper:#f6ecd3; --line:#d6c6a0; --ink:#23251c; --muted:#77796a;
+  --bg:#e3efd8; --paper:#f6ecd3; --line:#d6c6a0; --ink:#23251c; --muted:#5f6a52;
   --olive:#5b6842; --olive-soft:#8c9b73; --on-olive:#ffffff;
   --res:#e9b949; --res-ink:#3d2e05; --paid:#5b6842; --paid-ink:#ffffff;
   --display:"Oswald","DIN Condensed","Arial Narrow",sans-serif;
   --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#171912; --paper:#24271c; --line:#3e4330; --ink:#efeee4; --muted:#a6a894;
-  --olive:#9fb27f; --olive-soft:#6f7d58; --on-olive:#14160f;
-  --res:#d9a93a; --res-ink:#1e1603; --paid:#8fa56d; --paid-ink:#12140d; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#171912; --paper:#24271c; --line:#3e4330; --ink:#efeee4; --muted:#a6a894;
-  --olive:#9fb27f; --olive-soft:#6f7d58; --on-olive:#14160f;
-  --res:#d9a93a; --res-ink:#1e1603; --paid:#8fa56d; --paid-ink:#12140d; color-scheme:dark}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px}
 .wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px;display:flex;flex-direction:column;gap:20px}
 h1{font-family:var(--display);font-weight:700;color:var(--olive);text-transform:uppercase;font-size:clamp(34px,9vw,58px);line-height:1;margin:0;text-align:center;letter-spacing:.01em;text-wrap:balance}
