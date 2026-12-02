@@ -41,7 +41,10 @@ h1{font-family:var(--display);font-weight:700;color:var(--olive);text-transform:
 .prize{text-align:center;color:var(--muted);margin:0}
 .prize b{color:var(--ink)}
 .how{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0;line-height:1.5}
-.upd{text-align:center;color:var(--muted);font-size:12px}
+.upd{text-align:center;color:var(--muted);font-size:12px;margin:0}
+.refresh{display:flex;flex-direction:column;align-items:center;gap:8px}
+.refresh .copy{align-self:center;margin:0;background:var(--olive);color:var(--on-olive)}
+.refresh .copy:disabled{opacity:.6;cursor:wait}
 @media (max-width:380px){.cards{grid-template-columns:1fr}}
 </style>
 
@@ -79,7 +82,7 @@ h1{font-family:var(--display);font-weight:700;color:var(--olive);text-transform:
 
   <p class="prize">Prêmio: <b>um Pix de R$ 500,00</b> ou <b>ensaio fotográfico</b></p>
   <p class="how">Escolha os números livres, combine com a organizadora e faça o Pix. O número fica <b>amarelo</b> quando é reservado e <b>verde</b> quando o pagamento é confirmado.</p>
-  <p class="upd" id="upd"></p>
+  <div class="refresh"><button class="copy" id="refreshBtn" type="button">Atualizar agora</button><p class="upd" id="upd"></p></div>
 </div>
 
 <script>
@@ -109,11 +112,32 @@ h1{font-family:var(--display);font-weight:700;color:var(--olive);text-transform:
     document.getElementById('sLivre').textContent=300-r-p;
     document.getElementById('sRes').textContent=r;
     document.getElementById('sPago').textContent=p;
-    document.getElementById('upd').textContent=data.atualizado?('Atualizado em '+data.atualizado):'';
   }
-  fetch('dados.json',{cache:'no-store'}).then(function(res){return res.json();}).then(function(j){
-    if(j&&typeof j==='object'&&j.numeros) data=j; render();
-  }).catch(function(){ document.getElementById('upd').textContent='Não foi possível carregar a situação dos números. Atualize a página.'; });
+  // Link CSV da aba "Publico" publicada na web pelo Google Planilhas. Vazio = usa dados.json.
+  var CSV_URL='';
+  var upd=document.getElementById('upd'), rbtn=document.getElementById('refreshBtn');
+  function hora(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+  function lerCsv(txt){
+    var out={};
+    txt.split(/\r?\n/).slice(1).forEach(function(linha){
+      var c=linha.split(',').map(function(x){return x.replace(/^"|"$/g,'').trim();});
+      var n=parseInt(c[0],10); if(!(n>=1&&n<=300)) return;
+      out[String(n)]={s:c[1]==='Pago'?'Pago':'Reservado',n:(c[2]||'').split(' ')[0].slice(0,30)};
+    });
+    return out;
+  }
+  function carregar(){
+    rbtn.disabled=true; rbtn.textContent='Atualizando...';
+    var url=CSV_URL?CSV_URL+(CSV_URL.indexOf('?')<0?'?':'&')+'t='+Date.now():'dados.json?t='+Date.now();
+    fetch(url,{cache:'no-store'}).then(function(res){if(!res.ok) throw 0; return CSV_URL?res.text():res.json();}).then(function(j){
+      if(CSV_URL) data={numeros:lerCsv(j)};
+      else if(j&&typeof j==='object'&&j.numeros) data=j;
+      render(); upd.textContent='Atualizado às '+hora()+' · atualiza sozinho a cada 1 minuto';
+    }).catch(function(){ upd.textContent='Não foi possível carregar agora. Tente de novo em instantes.'; })
+    .then(function(){rbtn.disabled=false; rbtn.textContent='Atualizar agora';});
+  }
+  rbtn.addEventListener('click',carregar);
+  carregar(); setInterval(carregar,60000);
 
   document.getElementById('copyBtn').addEventListener('click',function(){
     var btn=this, key=document.getElementById('pixKey').textContent;
