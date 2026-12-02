@@ -140,6 +140,7 @@ h1{font-family:var(--display);font-weight:700;color:var(--olive);text-transform:
 .okSteps{margin-top:6px}
 .okSteps li>div{display:flex;flex-direction:column;gap:8px;min-width:0}
 .okSteps .pix{margin-top:0}
+.aviso{margin:8px 0 0;background:#fbf1d6;border:1px solid var(--res);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--res-ink)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
 
@@ -178,7 +179,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
         <ol class="steps">
           <li><span class="num">1</span><div><b>Escolha os números livres</b><span>Toque nos números em branco do quadro abaixo para separar os seus.</span></div></li>
           <li><span class="num">2</span><div><b>Reserve com o Matheus ou a Kayane</b><span>Toque em "Reservar com Matheus" ou "Reservar com Kayane", coloque seu nome e WhatsApp e mande a mensagem pronta.</span></div></li>
-          <li><span class="num">3</span><div><b>Faça o Pix e mande o comprovante</b><span>Copie a chave Pix aqui no site e mande o comprovante no WhatsApp. Quando a gente confirmar, seu número fica verde.</span></div></li>
+          <li><span class="num">3</span><div><b>Faça o Pix e mande o comprovante</b><span>Copie a chave Pix aqui no site e mande o comprovante no WhatsApp. A reserva vale por <b>24 horas</b>: sem o Pix nesse prazo, os números voltam a ficar livres.</span></div></li>
         </ol>
       </section>
 
@@ -282,7 +283,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
             <span>Kayane Beatriz</span>
             <button class="btn btn-olive" id="copyBtn2" type="button">Copiar chave Pix</button>
           </div></div></li>
-        <li><span class="num">3</span><div><b>Mande o comprovante</b><span>Na mesma conversa do WhatsApp. Quando a gente confirmar, seus números ficam verdes.</span></div></li>
+        <li><span class="num">3</span><div><b>Mande o comprovante</b><span>Na mesma conversa do WhatsApp. Quando a gente confirmar, seus números ficam verdes.</span><p class="aviso">Sua reserva vale por <b>24 horas</b>. Se o Pix não for feito nesse prazo, os números voltam a ficar livres para outras pessoas.</p></div></li>
       </ol>
       <div class="form-acts"><button class="btn btn-ghost" id="closeOk" type="button">Fechar</button></div>
     </div>
@@ -387,13 +388,10 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
   var para=CONTATOS.matheus;
   var overlay=$('overlay'), form=$('resForm'), okBox=$('okBox'), erro=$('fErro'), sendBtn=$('sendForm');
   function msgWhats(nome,tel,nums,reservado){
-    return 'Olá, '+para.nome+'! 💚\n'+
-      (reservado?'Reservei números na rifa *Construindo um Sonho* pelo site.':'Quero reservar números na rifa *Construindo um Sonho*.')+'\n\n'+
-      '*Nome:* '+nome+'\n'+
-      '*WhatsApp:* '+tel+'\n'+
-      '*Números:* '+nums.join(', ')+'\n'+
-      '*Total:* '+brl(nums.length*PRECO)+'\n\n'+
-      'Vou fazer o Pix e já te mando o comprovante por aqui.';
+    return 'Oi, '+para.nome+'! 💚\n'+
+      'Estou muito feliz em poder ajudar vocês nessa fase tão especial de construir o lar de vocês! '+
+      'Por isso, estou escolhendo os seguintes números: *'+nums.join(', ')+'*\n\n'+
+      'Já vou efetuar o Pix para confirmar a minha reserva dos números.';
   }
   function abrir(chave){
     var l=selList(); if(!l.length) return;
